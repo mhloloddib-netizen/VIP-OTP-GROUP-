@@ -5,6 +5,9 @@ from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup
 import re
 import html
 import time
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 # --- CONFIG ---
 # API 1 & 2 — Token format [sender, number, message, date]
@@ -236,6 +239,24 @@ async def fetch_pscall_api(last_ts):
         print(f"❌ pscall API error: {e}")
         return last_ts
 
+# ===================== WEB SERVER (Render Port Binding) =====================
+class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header('Content-type', 'text/plain; charset=utf-8')
+        self.end_headers()
+        self.wfile.write(b"Bot is running successfully!")
+
+    def log_message(self, format, *args):
+        # Console logging পরিষ্কার রাখার জন্য HTTP রিকোয়েস্ট লগ বন্ধ রাখা হলো
+        pass
+
+def run_web_server():
+    port = int(os.environ.get("PORT", 8080))
+    server = HTTPServer(('0.0.0.0', port), SimpleHTTPRequestHandler)
+    print(f"🖥️ Lightweight Web Server started on port {port}")
+    server.serve_forever()
+
 # ===================== MAIN LOOP =====================
 async def main_loop():
     print("🚀 Bot Started!")
@@ -261,4 +282,9 @@ async def main_loop():
 if __name__ == "__main__":
     import urllib3
     urllib3.disable_warnings()
+    
+    # Render-এর জন্য ব্যাকগ্রাউন্ডে ওয়েব সার্ভার থ্রেড চালু করা হলো
+    web_thread = threading.Thread(target=run_web_server, daemon=True)
+    web_thread.start()
+    
     asyncio.run(main_loop())
