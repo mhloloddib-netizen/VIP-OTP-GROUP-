@@ -260,24 +260,31 @@ def run_web_server():
 # ===================== MAIN LOOP =====================
 async def main_loop():
     print("🚀 Bot Started!")
+    
+    # বোটিং সেশন অ্যাসিনক্রোনাসলি ডিক্লেয়ার/ইনশিয়ালাইজ করা হলো
+    await bot.initialize()
 
     ts1 = None  # API 1 timestamp
     ts2 = None  # API 2 timestamp
     ts3 = None  # API 3 timestamp
 
-    while True:
-        # API 1
-        ts1 = await fetch_token_api(API1_URL, API1_TOKEN, ts1)
-        await asyncio.sleep(1)
+    try:
+        while True:
+            # API 1
+            ts1 = await fetch_token_api(API1_URL, API1_TOKEN, ts1)
+            await asyncio.sleep(1)
 
-        # API 2
-        ts2 = await fetch_token_api(API2_URL, API2_TOKEN, ts2)
-        await asyncio.sleep(1)
+            # API 2
+            ts2 = await fetch_token_api(API2_URL, API2_TOKEN, ts2)
+            await asyncio.sleep(1)
 
-        # API 3
-        ts3 = await fetch_pscall_api(ts3)
+            # API 3
+            ts3 = await fetch_pscall_api(ts3)
 
-        await asyncio.sleep(5)
+            await asyncio.sleep(5)
+    finally:
+        # বট সেশন নিরাপদে বন্ধ করার ব্যবস্থা
+        await bot.shutdown()
 
 if __name__ == "__main__":
     import urllib3
