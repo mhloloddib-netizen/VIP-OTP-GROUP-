@@ -22,7 +22,7 @@ API3_URL = "https://pscall.net/restapi/smsreport"
 API3_KEY = "SFNYSj1SS16DgYdyf4KIgA=="
 
 BOT_TOKEN   = "8742181608:AAF10b2WCph231ACM_fJjxziff6omyqoPZY"
-TARGET_CHAT = "-1003337372842"
+TARGET_CHAT = "-1002391889544"
 
 bot = Bot(token=BOT_TOKEN)
 
